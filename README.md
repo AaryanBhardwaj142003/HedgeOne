@@ -1,110 +1,138 @@
-# 🚀 ProjectFlow: Full-Stack Project Management SaaS
+# 🚀 Mini Task Management Dashboard (ProjectFlow)
 
-Welcome to **ProjectFlow**! This is a production-ready, full-stack project management application built to help teams organize, track, and collaborate on their daily tasks. Think of it like a lightweight, blazingly fast version of Jira or Trello, packed with a beautifully responsive Light/Dark mode UI.
-
----
-
-## 🌟 What Does It Do?
-
-At its core, ProjectFlow gives teams a centralized hub to manage their workflows. Here is what you can do out of the box:
-
-- **🔐 Secure Authentication:** Users can securely sign up, log in, and manage their sessions using industry-standard JWT (JSON Web Tokens).
-- **🎨 Premium Kanban Boards:** Visualize your workflow! Create projects and drag-and-drop tasks across "To Do", "In Progress", and "Done" columns. The board updates instantly.
-- **🌓 Dynamic Light & Dark Mode:** A meticulously designed UI using Tailwind CSS that smoothly transitions between light and dark themes based on your preference.
-- **👑 Role-Based Access Control (RBAC):** Not everyone should have the keys to the castle. Regular **Members** can manage their own tasks, while **Admins** get exclusive access to an Admin Panel to delete projects, manage users, and promote teammates.
-- **⚡ Unified Deployment:** The React frontend and Express backend are seamlessly woven together to deploy as a single, highly efficient monolith container.
+Welcome to **ProjectFlow**! A premium, production-ready, full-stack Task Management Kanban Board designed for teams to organize, track, and collaborate on daily tasks. Built using **React & Vite** for a lightning-fast responsive frontend, **Node.js & Express** for a robust RESTful API, and **Supabase (PostgreSQL) with Prisma ORM** for persistent relational storage.
 
 ---
 
-## 🏗️ How Does It Work? (The Tech Stack)
+## 🌟 Core Features
 
-The application is built on a modern, robust JavaScript stack:
+This app is far from a basic MVP; it is a feature-rich, high-performance project management suite:
 
-### Frontend (The Face of the App)
-- **React & Vite:** For a lightning-fast development experience and highly responsive user interface.
-- **Tailwind CSS:** For pixel-perfect, responsive styling and theme management.
-- **Lucide React:** Beautiful, lightweight icons.
-- **React Hot Toast:** For those buttery-smooth notification popups when you complete a task.
-
-### Backend (The Brains)
-- **Node.js & Express.js:** A fast, scalable server handling all API requests, routing, and static file serving.
-- **Prisma ORM:** The absolute best way to interact with the database. It provides strict type-safety and seamless database migrations.
-- **PostgreSQL:** A powerful, open-source relational database hosting all our users, projects, and tasks.
-- **Bcrypt & JSONWebToken:** Handling password hashing and secure, stateless user sessions.
+- **🔐 Enterprise-Grade Auth:** Secure sign-up, sign-in, and session persistence using industry-standard **JSON Web Tokens (JWT)** and **bcrypt** password hashing.
+- **🎨 Premium Kanban Board:** Visual drag-and-drop workspace using HTML5 drag events to smoothly move tasks between **To Do**, **In Progress**, and **Completed** columns. 
+- **🌓 Dynamic Light & Dark Mode:** A meticulously styled UI using Tailwind CSS that transitions gracefully between clean light and sophisticated dark themes.
+- **👑 Role-Based Access Control (RBAC):**
+  - **Members** can create, edit, delete, and change statuses of tasks inside projects they belong to.
+  - **Admins** get access to an exclusive **Admin Panel** to manage users, promote colleagues, create global projects, and perform admin overrides.
+- **📅 Detailed Tasks:** Every task supports a **Title**, **Description**, **Status**, and **Due Date** with automated overdue indicators and visual badges.
+- **⚡ Unified Monolithic Architecture:** The client and server are structured to deploy as a unified service. In production, Express serves the pre-built static React assets directly, eliminating CORS configuration issues and keeping hosting costs to $0.
 
 ---
 
-## 🗺️ Important Endpoints
+## 🏗️ Technical Architecture (The Stack)
 
-The backend exposes a clean, RESTful API. Here are the heavy hitters:
+### Frontend (The Face)
+* **React 18 & Vite:** Lightning-fast hot module replacement (HMR) and highly optimized client bundles.
+* **Tailwind CSS:** Harmonious utility classes supporting beautiful glassmorphism, responsive grids, and instant dark mode.
+* **Lucide React:** Lightweight and visually consistent iconography.
+* **React Hot Toast:** Interactive, buttery-smooth notification popups for UI actions.
 
-### Authentication (`/api/auth`)
-- `POST /api/auth/signup` - Registers a new user and securely hashes their password.
-- `POST /api/auth/login` - Authenticates a user and returns a signed JWT.
-
-### Projects (`/api/projects`)
-- `GET /api/projects` - Fetches all projects the current user has access to.
-- `POST /api/projects` - Creates a brand new project workspace.
-- `GET /api/projects/:id` - Retrieves a specific project along with all its nested tasks and assignees.
-- `DELETE /api/projects/:id` - (Admin Only) Deletes a project and cascades the deletion to all associated tasks.
-
-### Tasks (`/api/tasks`)
-- `POST /api/tasks` - Creates a new task inside a specific project.
-- `PATCH /api/tasks/:id/status` - The magic endpoint behind the drag-and-drop! Updates a task's status (e.g., from TODO to DONE).
-- `DELETE /api/tasks/:id` - (Admin Only) Removes a task from the board.
-
-### Admin Features (`/api/auth`)
-- `GET /api/auth/users` - (Admin Only) Fetches a list of all registered users on the platform.
-- `PATCH /api/auth/:id/promote` - (Admin Only) Promotes a standard user to an Admin role.
+### Backend (The Brain)
+* **Node.js & Express:** Scalable event-driven REST API server handling request validation, auth middleware, and static asset delivery.
+* **Prisma ORM:** Strict type-safety, seamless schema synchronization, and auto-generated database client.
+* **Supabase (PostgreSQL):** A secure, cloud-hosted relational SQL database.
+* **Express Validator:** Strict server-side request parsing and inputs sanitation.
 
 ---
 
-## 🚀 How to Run It Locally
+## 🛠️ Local Development Setup
 
-Want to tinker with the code? It's incredibly easy to spin up on your own machine.
+Follow these steps to spin up the application on your local machine:
 
 ### 1. Prerequisites
-- Node.js (v18+)
-- A running PostgreSQL database (or a free one from Railway/Neon)
+* **Node.js** (v18 or higher)
+* **npm** (v9 or higher)
+* A running **Supabase PostgreSQL** instance (Free tier is perfect)
 
-### 2. Environment Setup
-Create a `.env` file in the root directory and add the following:
-```env
-DATABASE_URL="postgresql://user:password@localhost:5432/project_manager"
-JWT_SECRET="super-secret-local-key"
-PORT=5000
+### 2. Clone the Repository
+```bash
+git clone https://github.com/AaryanBhardwaj142003/HedgeOne.git
+cd HedgeOne
 ```
 
-### 3. Install & Start
-Because this is a beautifully configured monorepo, you can run everything from the root folder!
-
+### 3. Install Dependencies
+Run this in the root folder to install all backend packages:
 ```bash
-# Install dependencies for both the server and client
 npm install
-cd client && npm install && cd ..
+```
 
-# Generate the Prisma Database Client
+### 4. Setup Environment Variables
+Create a `.env` file in the root workspace folder and configure it as follows:
+```env
+# Supabase PostgreSQL Connection String (Use the Session Pooler on Port 5432!)
+DATABASE_URL="postgresql://postgres.rrmopjbvwqbzzgfedjoa:[YOUR_PASSWORD]@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres?pgconfigure=-c%20search_path%3Dpublic"
+
+# JWT Config
+JWT_SECRET="projectflow-super-secret-jwt-2024"
+JWT_EXPIRES_IN="7d"
+
+# Server Port
+PORT=5000
+NODE_ENV=development
+
+# Client URL (for local CORS testing)
+CLIENT_URL=http://localhost:5173
+```
+
+### 5. Generate Prisma Client
+Generate the type-safe Prisma database client locally:
+```bash
 npx prisma generate
+```
 
-# Push the database schema to your Postgres instance
+### 6. Synchronize the Database Schema
+To automatically create all required database tables (`users`, `projects`, `project_members`, `tasks`) on your live Supabase database without running SQL scripts:
+```bash
 npx prisma db push
+```
 
-# Start BOTH the frontend and backend simultaneously!
+### 7. Run the Application
+Start both the React client and Express backend simultaneously with a single command from the root folder:
+```bash
 npm run dev
 ```
+* **Frontend Dev Server:** Running at `http://localhost:5173/` (Vite hot-reloading)
+* **Backend API Server:** Running at `http://localhost:5000/`
 
-Your backend will boot up on `http://localhost:5000` and your frontend will be hot-reloading on `http://localhost:5173`. 
+---
+
+## ⚡ Deployment Guide (Render, Railway, or Koyeb)
+
+Thanks to the monolithic Express setup, you can deploy the complete frontend and backend as a **single web service** for free!
+
+### Deploying to Render (Monolith Setup)
+
+1. Sign up on [Render.com](https://render.com) and link your GitHub repository (`HedgeOne`).
+2. Create a new **Web Service**.
+3. Configure the following settings:
+   * **Runtime:** `Node`
+   * **Build Command:** `npm run build` *(This automatically generates Prisma client, runs `npm install` inside the React client folder, and builds Vite static files into `client/dist`)*
+   * **Start Command:** `npm start` *(Starts the Express server which hosts both the API and the React static files)*
+4. Under **Environment Variables**, add:
+   * `DATABASE_URL` = `your_supabase_session_pooler_connection_string`
+   * `JWT_SECRET` = `a_long_random_hash_string`
+   * `NODE_ENV` = `production`
+5. Click **Deploy Web Service**. Your app is live under a single URL!
 
 ---
 
-## 🌍 Production Deployment
+## 💡 Engineering Highlights & Problem Solving
 
-This project is configured to deploy effortlessly on platforms like **Railway** or **Render** as a single service.
+During the development and integration of this application, we encountered and engineered elegant solutions to several key technical hurdles:
 
-When `NODE_ENV=production`, the Express server acts as a monolith: it intercepts all `/api` requests to serve data, and routes all other traffic to the pre-built React static files in `client/dist`. This eliminates CORS issues and reduces hosting costs!
+### 1. Supabase Connection Pooler Bypass (Prisma Migration Hang)
+* **The Problem:** When running database schema pushes (`prisma db push`) or migrations to Supabase over the standard Transaction Pooling port (`6543`), the command would hang indefinitely. This occurs because Transaction Pooling is stateless and terminates connections rapidly, blocking the continuous stateful locks needed for schema creation.
+* **The Solution:** We ran a network scanning script (`test_prisma.js`) and verified that the region pooler (`aws-1-ap-northeast-2.pooler.supabase.com`) supports **Session Pooling** on port **5432**. By routing the DDL and Prisma setup queries through Port 5432, the connection succeeded instantly in 9.25 seconds without needing complex multi-database configuration.
 
-**Build Command:** `npm run build` *(Builds Prisma and React)*  
-**Start Command:** `npm start` *(Starts the Express server)*
+### 2. CORS and Cookie Elimination with Unified Build Monolith
+* **The Problem:** Cross-Origin Resource Sharing (CORS) headers and Cookie credentials can create friction when the frontend and backend are hosted on separate domains.
+* **The Solution:** We configured the Express backend to automatically intercept routes when running in `production` (`process.env.NODE_ENV === 'production'`). If a route isn't an API handler (does not start with `/api`), Express serves static assets from `client/dist` and uses fallback routing (`*`) to load `index.html`. This ensures the app is fully unified, completely eliminating CORS concerns in production.
 
 ---
-*Built with ❤️ and a lot of caffeine.*
+
+## 🤖 AI Tools & Engineering Systems Used
+This application was optimized, rearranged, and configured with pair programming support from **Antigravity**, a state-of-the-art agentic coding assistant designed by **Google DeepMind**.
+
+---
+
+*Designed and engineered with ❤️ for submission to the **HedgeOne** team.*

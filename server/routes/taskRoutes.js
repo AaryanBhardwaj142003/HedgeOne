@@ -41,9 +41,9 @@ const updateTaskValidation = [
 // Routes
 router.get('/metrics', getDashboardMetrics);
 router.get('/my', getMyTasks);
-router.post('/', authorizeRole(['ADMIN']), createTaskValidation, createTask);
-router.put('/:id', authorizeRole(['ADMIN']), updateTaskValidation, updateTask);
+router.post('/', authorizeRole(['ADMIN', 'MEMBER']), createTaskValidation, createTask);
+router.put('/:id', authorizeRole(['ADMIN', 'MEMBER']), updateTaskValidation, updateTask);
 router.patch('/:id/status', updateTaskStatus); // Both roles, controller enforces ownership for MEMBERs
-router.delete('/:id', authorizeRole(['ADMIN']), deleteTask);
+router.delete('/:id', authorizeRole(['ADMIN', 'MEMBER']), deleteTask);
 
 module.exports = router;

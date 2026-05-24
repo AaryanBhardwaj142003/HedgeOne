@@ -136,6 +136,11 @@ const updateProject = async (req, res, next) => {
       return res.status(404).json({ message: 'Project not found.' });
     }
 
+    // Auth check: Admin or Project Creator
+    if (req.user.role !== 'ADMIN' && existing.createdById !== req.user.id) {
+      return res.status(403).json({ message: 'Access denied. Only project creators or admins can update projects.' });
+    }
+
     const project = await prisma.project.update({
       where: { id },
       data: {
@@ -157,7 +162,7 @@ const updateProject = async (req, res, next) => {
 
 /**
  * DELETE /api/projects/:id
- * ADMIN only — deletes project and cascades to tasks.
+ * ADMIN or Project Creator — deletes project and cascades to tasks.
  */
 const deleteProject = async (req, res, next) => {
   try {
@@ -166,6 +171,11 @@ const deleteProject = async (req, res, next) => {
     const existing = await prisma.project.findUnique({ where: { id } });
     if (!existing) {
       return res.status(404).json({ message: 'Project not found.' });
+    }
+
+    // Auth check: Admin or Project Creator
+    if (req.user.role !== 'ADMIN' && existing.createdById !== req.user.id) {
+      return res.status(403).json({ message: 'Access denied. Only project creators or admins can delete projects.' });
     }
 
     await prisma.project.delete({ where: { id } });
@@ -178,7 +188,7 @@ const deleteProject = async (req, res, next) => {
 
 /**
  * POST /api/projects/:id/members
- * ADMIN only — adds a user to the project.
+ * ADMIN or Project Creator — adds a user to the project.
  */
 const addMember = async (req, res, next) => {
   try {
@@ -197,6 +207,11 @@ const addMember = async (req, res, next) => {
 
     if (!project) return res.status(404).json({ message: 'Project not found.' });
     if (!user) return res.status(404).json({ message: 'User not found.' });
+
+    // Auth check: Admin or Project Creator
+    if (req.user.role !== 'ADMIN' && project.createdById !== req.user.id) {
+      return res.status(403).json({ message: 'Access denied. Only project creators or admins can add members.' });
+    }
 
     // Check for existing membership (Prisma will also throw P2002 but this gives a cleaner message)
     const existingMember = await prisma.projectMember.findUnique({
@@ -219,18 +234,29 @@ const addMember = async (req, res, next) => {
 
 /**
  * DELETE /api/projects/:id/members/:userId
- * ADMIN only — removes a user from the project.
+ * ADMIN or Project Creator — removes a user from the project.
  */
 const removeMember = async (req, res, next) => {
   try {
     const { id: projectId, userId } = req.params;
 
-    const membership = await prisma.projectMember.findUnique({
-      where: { projectId_userId: { projectId, userId } },
-    });
+    const [project, membership] = await Promise.all([
+      prisma.project.findUnique({ where: { id: projectId } }),
+      prisma.projectMember.findUnique({
+        where: { projectId_userId: { projectId, userId } },
+      }),
+    ]);
 
+    if (!project) {
+      return res.status(404).json({ message: 'Project not found.' });
+    }
     if (!membership) {
       return res.status(404).json({ message: 'User is not a member of this project.' });
+    }
+
+    // Auth check: Admin or Project Creator
+    if (req.user.role !== 'ADMIN' && project.createdById !== req.user.id) {
+      return res.status(403).json({ message: 'Access denied. Only project creators or admins can remove members.' });
     }
 
     await prisma.projectMember.delete({

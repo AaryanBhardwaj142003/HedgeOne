@@ -30,13 +30,13 @@ const updateProjectValidation = [
 
 // Routes
 router.get('/', getAllProjects);
-router.post('/', authorizeRole(['ADMIN']), createProjectValidation, createProject);
+router.post('/', authorizeRole(['ADMIN', 'MEMBER']), createProjectValidation, createProject);
 router.get('/:id', getProjectById);
-router.put('/:id', authorizeRole(['ADMIN']), updateProjectValidation, updateProject);
-router.delete('/:id', authorizeRole(['ADMIN']), deleteProject);
+router.put('/:id', authorizeRole(['ADMIN', 'MEMBER']), updateProjectValidation, updateProject);
+router.delete('/:id', authorizeRole(['ADMIN', 'MEMBER']), deleteProject);
 
 // Member management
-router.post('/:id/members', authorizeRole(['ADMIN']), addMember);
-router.delete('/:id/members/:userId', authorizeRole(['ADMIN']), removeMember);
+router.post('/:id/members', authorizeRole(['ADMIN', 'MEMBER']), addMember);
+router.delete('/:id/members/:userId', authorizeRole(['ADMIN', 'MEMBER']), removeMember);
 
 module.exports = router;

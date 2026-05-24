@@ -124,7 +124,7 @@ const TaskForm = ({ projectId, members, taskToEdit, onSuccess, onClose }) => {
           >
             <option value="TODO">To Do</option>
             <option value="IN_PROGRESS">In Progress</option>
-            <option value="DONE">Done</option>
+            <option value="DONE">Completed</option>
           </select>
         </div>
       </div>
@@ -243,7 +243,7 @@ const AddMemberForm = ({ projectId, existingMemberIds, onSuccess, onClose }) => 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 const ProjectDetails = () => {
   const { id } = useParams();
-  const { isAdmin } = useAuth();
+  const { isAdmin, user: currentUser } = useAuth();
 
   const [project, setProject] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -305,6 +305,9 @@ const ProjectDetails = () => {
   }
 
   const memberIds = project.members.map((m) => m.userId);
+  const isProjectCreator = project.createdById === currentUser?.id;
+  const canManageMembers = isAdmin || isProjectCreator;
+  const canManageTasks = isAdmin || memberIds.includes(currentUser?.id);
 
   return (
     <div className="p-6 lg:p-8 space-y-6 animate-fade-in">
@@ -336,22 +339,24 @@ const ProjectDetails = () => {
           </div>
         </div>
 
-        {isAdmin && (
-          <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex items-center gap-2 flex-shrink-0">
+          {canManageMembers && (
             <button
               onClick={() => setMemberModalOpen(true)}
               className="btn-secondary flex items-center gap-2 text-sm"
             >
               <UserPlus className="w-4 h-4" /> Add Member
             </button>
+          )}
+          {canManageTasks && (
             <button
               onClick={() => { setTaskToEdit(null); setTaskModalOpen(true); }}
               className="btn-primary flex items-center gap-2 text-sm"
             >
               <Plus className="w-4 h-4" /> New Task
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Members */}
@@ -376,7 +381,7 @@ const ProjectDetails = () => {
                 </div>
                 <span className="text-slate-900 dark:text-slate-300">{m.user.name}</span>
                 <span className="text-slate-500 dark:text-slate-600 text-xs">{m.user.role}</span>
-                {isAdmin && m.userId !== project.createdById && (
+                {canManageMembers && m.userId !== project.createdById && (
                   <button
                     onClick={() => handleRemoveMember(m.userId)}
                     className="text-slate-400 dark:text-slate-700 hover:text-red-500 dark:hover:text-red-400 transition-colors ml-1 opacity-0 group-hover:opacity-100"

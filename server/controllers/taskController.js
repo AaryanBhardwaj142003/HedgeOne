@@ -100,7 +100,7 @@ const getMyTasks = async (req, res, next) => {
 
 /**
  * POST /api/tasks
- * ADMIN only — creates a new task in a project.
+ * ADMIN or Project Member — creates a new task in a project.
  */
 const createTask = async (req, res, next) => {
   try {
@@ -117,12 +117,20 @@ const createTask = async (req, res, next) => {
       return res.status(404).json({ message: 'Project not found.' });
     }
 
+    // Auth check: Admin or Project Member
+    const membership = await prisma.projectMember.findUnique({
+      where: { projectId_userId: { projectId, userId: req.user.id } },
+    });
+    if (req.user.role !== 'ADMIN' && !membership) {
+      return res.status(403).json({ message: 'You must be a member of the project to create tasks.' });
+    }
+
     // If assigneeId provided, verify the user exists and is a project member
     if (assigneeId) {
-      const membership = await prisma.projectMember.findUnique({
+      const assigneeMembership = await prisma.projectMember.findUnique({
         where: { projectId_userId: { projectId, userId: assigneeId } },
       });
-      if (!membership) {
+      if (!assigneeMembership) {
         return res.status(400).json({
           message: 'Assignee must be a member of the project.',
         });
@@ -154,7 +162,7 @@ const createTask = async (req, res, next) => {
 
 /**
  * PUT /api/tasks/:id
- * ADMIN only — full update of a task.
+ * ADMIN or Project Member — full update of a task.
  */
 const updateTask = async (req, res, next) => {
   try {
@@ -171,13 +179,21 @@ const updateTask = async (req, res, next) => {
       return res.status(404).json({ message: 'Task not found.' });
     }
 
+    // Auth check: Admin or Project Member
+    const membership = await prisma.projectMember.findUnique({
+      where: { projectId_userId: { projectId: existingTask.projectId, userId: req.user.id } },
+    });
+    if (req.user.role !== 'ADMIN' && !membership) {
+      return res.status(403).json({ message: 'You must be a member of the project to update its tasks.' });
+    }
+
     // If changing assignee, verify new assignee is a project member
     if (assigneeId) {
       const pid = projectId || existingTask.projectId;
-      const membership = await prisma.projectMember.findUnique({
+      const assigneeMembership = await prisma.projectMember.findUnique({
         where: { projectId_userId: { projectId: pid, userId: assigneeId } },
       });
-      if (!membership) {
+      if (!assigneeMembership) {
         return res.status(400).json({ message: 'Assignee must be a member of the project.' });
       }
     }
@@ -207,8 +223,7 @@ const updateTask = async (req, res, next) => {
 /**
  * PATCH /api/tasks/:id/status
  * Authenticated users — updates task status.
- * MEMBER: can only update tasks assigned to them.
- * ADMIN: can update any task.
+ * ADMIN or Project Member — updates task status.
  */
 const updateTaskStatus = async (req, res, next) => {
   try {
@@ -227,10 +242,13 @@ const updateTaskStatus = async (req, res, next) => {
       return res.status(404).json({ message: 'Task not found.' });
     }
 
-    // MEMBER can only update their own tasks
-    if (req.user.role === 'MEMBER' && existingTask.assigneeId !== req.user.id) {
+    // Auth check: Admin or Project Member
+    const membership = await prisma.projectMember.findUnique({
+      where: { projectId_userId: { projectId: existingTask.projectId, userId: req.user.id } },
+    });
+    if (req.user.role !== 'ADMIN' && !membership) {
       return res.status(403).json({
-        message: 'You can only update the status of tasks assigned to you.',
+        message: 'You must be a member of the project to update task status.',
       });
     }
 
@@ -251,7 +269,7 @@ const updateTaskStatus = async (req, res, next) => {
 
 /**
  * DELETE /api/tasks/:id
- * ADMIN only — removes a task.
+ * ADMIN or Project Member — removes a task.
  */
 const deleteTask = async (req, res, next) => {
   try {
@@ -260,6 +278,14 @@ const deleteTask = async (req, res, next) => {
     const existingTask = await prisma.task.findUnique({ where: { id } });
     if (!existingTask) {
       return res.status(404).json({ message: 'Task not found.' });
+    }
+
+    // Auth check: Admin or Project Member
+    const membership = await prisma.projectMember.findUnique({
+      where: { projectId_userId: { projectId: existingTask.projectId, userId: req.user.id } },
+    });
+    if (req.user.role !== 'ADMIN' && !membership) {
+      return res.status(403).json({ message: 'You must be a member of the project to delete its tasks.' });
     }
 
     await prisma.task.delete({ where: { id } });

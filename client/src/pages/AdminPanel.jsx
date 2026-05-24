@@ -89,7 +89,7 @@ const Projects = ({ isAdminPanel = false }) => {
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('projects'); // 'projects' | 'users'
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, isAdmin } = useAuth();
 
   const fetchData = useCallback(async () => {
     setIsLoading(true);
@@ -186,7 +186,7 @@ const Projects = ({ isAdminPanel = false }) => {
               : `${projects.length} project${projects.length !== 1 ? 's' : ''} accessible to you.`}
           </p>
         </div>
-        {isAdminPanel && (
+        {isAdminPanel ? (
           <div className="flex gap-2">
             <button
               onClick={() => setActiveTab('projects')}
@@ -213,6 +213,13 @@ const Projects = ({ isAdminPanel = false }) => {
               </button>
             )}
           </div>
+        ) : (
+          <button
+            onClick={() => setCreateModalOpen(true)}
+            className="btn-primary flex items-center gap-2 text-sm"
+          >
+            <Plus className="w-4 h-4" /> New Project
+          </button>
         )}
       </div>
 
@@ -256,12 +263,10 @@ const Projects = ({ isAdminPanel = false }) => {
           description={
             searchQuery
               ? 'Try a different search term.'
-              : isAdminPanel
-              ? 'Create your first project to get started.'
-              : 'An admin will assign you to projects.'
+              : 'Create your first project to get started.'
           }
           action={
-            isAdminPanel && !searchQuery ? (
+            !searchQuery ? (
               <button onClick={() => setCreateModalOpen(true)} className="btn-primary flex items-center gap-2">
                 <Plus className="w-4 h-4" /> Create Project
               </button>
@@ -283,7 +288,7 @@ const Projects = ({ isAdminPanel = false }) => {
                   }`} />
                   <h3 className="text-slate-900 dark:text-slate-100 font-semibold text-sm truncate">{project.name}</h3>
                 </div>
-                {isAdminPanel && (
+                {(isAdmin || project.createdById === currentUser?.id) && (
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
                     <button
                       onClick={() => handleArchive(project.id, project.status)}

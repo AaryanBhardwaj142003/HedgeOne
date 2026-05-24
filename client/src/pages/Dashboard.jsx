@@ -18,7 +18,7 @@ const STATUS_BADGE = {
   IN_PROGRESS: 'badge-in-progress',
   DONE: 'badge-done',
 };
-const STATUS_LABEL = { TODO: 'To Do', IN_PROGRESS: 'In Progress', DONE: 'Done' };
+const STATUS_LABEL = { TODO: 'To Do', IN_PROGRESS: 'In Progress', DONE: 'Completed' };
 
 const MetricCard = ({ icon: Icon, label, value, color, sublabel }) => (
   <div className="card flex items-center gap-4 animate-slide-up">
@@ -115,7 +115,7 @@ const Dashboard = () => {
           label="Completed Tasks"
           value={metrics?.completedTasks}
           color="bg-emerald-600/20 text-emerald-400"
-          sublabel="Done"
+          sublabel="Completed"
         />
         <MetricCard
           icon={AlertTriangle}

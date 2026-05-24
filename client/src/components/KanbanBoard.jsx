@@ -26,7 +26,7 @@ const COLUMNS = [
   },
   {
     id: 'DONE',
-    label: 'Done',
+    label: 'Completed',
     icon: CheckCircle2,
     headerClass: 'text-emerald-600 dark:text-emerald-400',
     dotClass: 'bg-emerald-500',

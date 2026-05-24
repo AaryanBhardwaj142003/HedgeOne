@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 const STATUS_LABELS = {
   TODO: 'To Do',
   IN_PROGRESS: 'In Progress',
-  DONE: 'Done',
+  DONE: 'Completed',
 };
 
 const STATUS_BADGE_CLASSES = {
@@ -19,7 +19,7 @@ const STATUS_BADGE_CLASSES = {
 /**
  * TaskCard — displays a single task with status badge, assignee, due date.
  * Supports drag-and-drop for Kanban column transitions.
- * Admin can edit/delete; Members can update status of their own tasks.
+ * Project members can edit, delete, and update status of tasks.
  */
 const TaskCard = ({ task, onStatusChange, onDelete, onEdit, isDragging }) => {
   const { isAdmin, user } = useAuth();
@@ -30,7 +30,7 @@ const TaskCard = ({ task, onStatusChange, onDelete, onEdit, isDragging }) => {
     new Date(task.dueDate) < new Date() &&
     task.status !== 'DONE';
 
-  const canEditStatus = isAdmin || task.assignee?.id === user?.id;
+  const canEditStatus = true; // All project members can manage tasks
 
   const handleStatusCycle = async () => {
     if (!canEditStatus || isUpdating) return;
@@ -52,7 +52,6 @@ const TaskCard = ({ task, onStatusChange, onDelete, onEdit, isDragging }) => {
   };
 
   const handleDelete = async () => {
-    if (!isAdmin) return;
     try {
       await api.delete(`/tasks/${task.id}`);
       onDelete(task.id);
@@ -97,7 +96,7 @@ const TaskCard = ({ task, onStatusChange, onDelete, onEdit, isDragging }) => {
 
         {/* Action buttons — visible on hover */}
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-          {isAdmin && (
+          {canEditStatus && (
             <>
               <button
                 onClick={(e) => { e.stopPropagation(); onEdit(task); }}
