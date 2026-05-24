@@ -60,15 +60,15 @@ npm install
 Create a `.env` file in the root workspace folder and configure it as follows:
 ```env
 # Supabase PostgreSQL Connection String (Use the Session Pooler on Port 5432!)
-DATABASE_URL="postgresql://postgres.rrmopjbvwqbzzgfedjoa:[YOUR_PASSWORD]@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres?pgconfigure=-c%20search_path%3Dpublic"
+DATABASE_URL
 
 # JWT Config
-JWT_SECRET="projectflow-super-secret-jwt-2024"
-JWT_EXPIRES_IN="7d"
+JWT_SECRET
+JWT_EXPIRES_IN
 
 # Server Port
-PORT=5000
-NODE_ENV=development
+PORT
+NODE_ENV
 
 # Client URL (for local CORS testing)
 CLIENT_URL=http://localhost:5173
